@@ -23,6 +23,9 @@ class SkipTicketChecker(ScenarioChecker):
         keywords = {keyword.arg: keyword.value for keyword in decorator.keywords}
         reason = decorator.args[0] if decorator.args else keywords.get('reason')
 
+        # @vedro.skip(**options) may pass a reason
+        if reason is None and None in keywords:
+            return None
         if reason is None:
             return ''
         if isinstance(reason, ast.Constant) and reason.value is None:
@@ -41,7 +44,7 @@ class SkipTicketChecker(ScenarioChecker):
                 continue
 
             reason = self._get_reason(decorator)
-            if reason is None or config.skip_ticket_pattern.search(reason):
+            if reason is None or (reason and config.skip_ticket_pattern.search(reason)):
                 continue
 
             errors.append(SkipReasonTicketMissing(decorator.lineno, decorator.col_offset))

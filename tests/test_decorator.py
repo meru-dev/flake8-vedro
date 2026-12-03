@@ -77,3 +77,14 @@ def test_nested_attribute_decorator_only():
     class Scenario: pass
     """
     assert_not_error(ScenarioVisitor, code)
+
+
+def test_decorator_only_from_relative_vedro_module():
+    ScenarioVisitor.deregister_all()
+    ScenarioVisitor.register_scenario_checker(VedroOnlyChecker)
+    code = """
+    from .vedro import only
+    @only
+    class Scenario: pass
+    """
+    assert_not_error(ScenarioVisitor, code)

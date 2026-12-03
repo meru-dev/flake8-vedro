@@ -195,3 +195,42 @@ def test_rule_is_disabled_by_default():
 def test_invalid_ticket_pattern():
     with pytest.raises(ValueError, match='--skip-ticket-pattern'):
         VedroScenarioStylePlugin.parse_skip_ticket_pattern('[')
+
+
+def test_skip_from_relative_vedro_module():
+    ScenarioVisitor.deregister_all()
+    ScenarioVisitor.register_scenario_checker(SkipTicketChecker)
+    code = """
+    from .vedro import skip
+
+    @skip
+    class Scenario(vedro.Scenario):
+        subject = "subject"
+    """
+    assert_not_error(ScenarioVisitor, code, config=TICKET_CONFIG)
+
+
+def test_reason_in_unpacked_keywords():
+    ScenarioVisitor.deregister_all()
+    ScenarioVisitor.register_scenario_checker(SkipTicketChecker)
+    code = """
+    @vedro.skip(**SKIP_OPTIONS)
+    class Scenario(vedro.Scenario):
+        subject = "subject"
+    """
+    assert_not_error(ScenarioVisitor, code, config=TICKET_CONFIG)
+
+
+@pytest.mark.parametrize('decorator', ['@vedro.skip', '@vedro.skip(reason=None)', '@vedro.skip("")'])
+def test_empty_reason_with_pattern_matching_empty_string(decorator: str):
+    ScenarioVisitor.deregister_all()
+    ScenarioVisitor.register_scenario_checker(SkipTicketChecker)
+    code = f"""
+    {decorator}
+    class Scenario(vedro.Scenario):
+        subject = "subject"
+    """
+    assert_error(
+        ScenarioVisitor, code, SkipReasonTicketMissing,
+        config=DefaultConfig(skip_ticket_pattern=VedroScenarioStylePlugin.parse_skip_ticket_pattern(r'\d*'))
+    )

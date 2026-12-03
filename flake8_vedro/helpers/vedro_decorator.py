@@ -20,6 +20,7 @@ def is_vedro_decorator(decorator: ast.expr, import_from_nodes: List[ast.ImportFr
 
     return any(
         import_from.module == 'vedro'
+        and import_from.level == 0  # from .vedro import skip is a local module
         and any(
             alias.name == name and (alias.asname or alias.name) == target.id
             for alias in import_from.names
