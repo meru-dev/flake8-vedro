@@ -103,10 +103,10 @@ class VedroScenarioStylePlugin(PluginWithFilename):
             help='List of steps where branching is allowed: init, given, when, then (rule VDR314)',
         )
         option_manager.add_option(
-            '--api-interfaces-list',
+            '--non-http-interfaces-list',
             comma_separated_list=True,
             parse_from_config=True,
-            help='List of API interfaces whose responses must have a status code assertion (rule VDR315)',
+            help='List of interfaces without a status code, e.g. gRPC or Kafka (rule VDR315)',
         )
 
     @classmethod
@@ -122,7 +122,7 @@ class VedroScenarioStylePlugin(PluginWithFilename):
             allow_unused_with_block_attributes=str_to_bool(options.allow_unused_with_block_attributes),
             ignore_variables_pattern=cls.parse_ignore_variables_pattern(options.ignore_variables_pattern),
             allow_ifs_in_steps=cls.parse_allow_ifs_in_steps(options.allow_ifs_in_steps),
-            api_interfaces_list=options.api_interfaces_list
+            non_http_interfaces_list=options.non_http_interfaces_list
         )
 
     @classmethod

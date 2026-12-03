@@ -103,13 +103,10 @@ class ApiResponseAssertsChecker(StepsChecker):
         return False
 
     def check_steps(self, context: Context, config) -> List[Error]:
-        if not config.api_interfaces_list:
-            return []
-
         api_interfaces = [
             interface
             for interface in get_imported_from_dir_functions(context.import_from_nodes, 'interfaces')
-            if interface.name in config.api_interfaces_list
+            if interface.name not in config.non_http_interfaces_list
         ]
         if not api_interfaces:
             return []

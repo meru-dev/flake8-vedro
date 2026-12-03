@@ -22,7 +22,7 @@ def test_status_code_asserted():
         def and_it_should_return_user(self):
             assert self.response.json() == {"id": 123}
     """
-    assert_not_error(ScenarioVisitor, code, config=DefaultConfig(api_interfaces_list=['ChatApi']))
+    assert_not_error(ScenarioVisitor, code, config=DefaultConfig())
 
 
 def test_status_code_not_asserted():
@@ -39,7 +39,7 @@ def test_status_code_not_asserted():
             assert self.response.json() == {"id": 123}
     """
     assert_error(ScenarioVisitor, code, ApiResponseStatusNotAsserted, name="self.response",
-                 config=DefaultConfig(api_interfaces_list=['ChatApi']))
+                 config=DefaultConfig())
 
 
 def test_status_code_not_asserted_for_local_variable():
@@ -56,7 +56,7 @@ def test_status_code_not_asserted_for_local_variable():
             assert response.json() == {"id": 123}
     """
     assert_error(ScenarioVisitor, code, ApiResponseStatusNotAsserted, name="response",
-                 config=DefaultConfig(api_interfaces_list=['ChatApi']))
+                 config=DefaultConfig())
 
 
 def test_status_code_not_asserted_for_annotated_assignment():
@@ -73,7 +73,7 @@ def test_status_code_not_asserted_for_annotated_assignment():
             assert self.response.json() == {"id": 123}
     """
     assert_error(ScenarioVisitor, code, ApiResponseStatusNotAsserted, name="self.response",
-                 config=DefaultConfig(api_interfaces_list=['ChatApi']))
+                 config=DefaultConfig())
 
 
 def test_status_code_not_asserted_for_named_expression():
@@ -90,7 +90,7 @@ def test_status_code_not_asserted_for_named_expression():
             assert response.json() == {"id": 123}
     """
     assert_error(ScenarioVisitor, code, ApiResponseStatusNotAsserted, name="response",
-                 config=DefaultConfig(api_interfaces_list=['ChatApi']))
+                 config=DefaultConfig())
 
 
 def test_status_code_not_asserted_for_awaited_response():
@@ -107,7 +107,7 @@ def test_status_code_not_asserted_for_awaited_response():
             assert self.response.json() == {"id": 123}
     """
     assert_error(ScenarioVisitor, code, ApiResponseStatusNotAsserted, name="self.response",
-                 config=DefaultConfig(api_interfaces_list=['ChatApi']))
+                 config=DefaultConfig())
 
 
 def test_status_code_not_asserted_for_aliased_interface():
@@ -124,7 +124,7 @@ def test_status_code_not_asserted_for_aliased_interface():
             assert self.response.json() == {"id": 123}
     """
     assert_error(ScenarioVisitor, code, ApiResponseStatusNotAsserted, name="self.response",
-                 config=DefaultConfig(api_interfaces_list=['ChatApi']))
+                 config=DefaultConfig())
 
 
 def test_status_code_not_asserted_for_one_of_responses():
@@ -142,7 +142,7 @@ def test_status_code_not_asserted_for_one_of_responses():
             assert self.first_response.status_code == 200
     """
     assert_error(ScenarioVisitor, code, ApiResponseStatusNotAsserted, name="self.second_response",
-                 config=DefaultConfig(api_interfaces_list=['ChatApi']))
+                 config=DefaultConfig())
 
 
 def test_status_code_wrapped_in_call():
@@ -158,7 +158,7 @@ def test_status_code_wrapped_in_call():
         def then_it_should_return_success_status_code(self):
             assert str(self.response.status_code) == "200"
     """
-    assert_not_error(ScenarioVisitor, code, config=DefaultConfig(api_interfaces_list=['ChatApi']))
+    assert_not_error(ScenarioVisitor, code, config=DefaultConfig())
 
 
 def test_status_code_compared_without_assert():
@@ -177,7 +177,7 @@ def test_status_code_compared_without_assert():
         def and_it_should_return_user(self):
             assert self.response.json() == {"id": 123}
     """
-    assert_not_error(ScenarioVisitor, code, config=DefaultConfig(api_interfaces_list=['ChatApi']))
+    assert_not_error(ScenarioVisitor, code, config=DefaultConfig())
 
 
 def test_response_checked_by_helper_is_not_trusted():
@@ -195,7 +195,7 @@ def test_response_checked_by_helper_is_not_trusted():
             self.check_response()
     """
     assert_error(ScenarioVisitor, code, ApiResponseStatusNotAsserted, name="self.response",
-                 config=DefaultConfig(api_interfaces_list=['ChatApi']))
+                 config=DefaultConfig())
 
 
 def test_response_passed_to_function_is_not_trusted():
@@ -213,7 +213,7 @@ def test_response_passed_to_function_is_not_trusted():
             response_is_valid(self.response)
     """
     assert_error(ScenarioVisitor, code, ApiResponseStatusNotAsserted, name="self.response",
-                 config=DefaultConfig(api_interfaces_list=['ChatApi']))
+                 config=DefaultConfig())
 
 
 def test_response_derived_value():
@@ -230,7 +230,7 @@ def test_response_derived_value():
             assert self.user == {"id": 123}
     """
     assert_error(ScenarioVisitor, code, ApiResponseStatusNotAsserted, name="self.user",
-                 config=DefaultConfig(api_interfaces_list=['ChatApi']))
+                 config=DefaultConfig())
 
 
 def test_response_not_saved():
@@ -247,7 +247,7 @@ def test_response_not_saved():
             assert self.user == {"id": 123}
     """
     assert_error(ScenarioVisitor, code, ApiResponseStatusNotAsserted, name="ChatApi().get_user",
-                 config=DefaultConfig(api_interfaces_list=['ChatApi']))
+                 config=DefaultConfig())
 
 
 def test_awaited_response_not_saved():
@@ -264,7 +264,7 @@ def test_awaited_response_not_saved():
             assert self.user == {"id": 123}
     """
     assert_error(ScenarioVisitor, code, ApiResponseStatusNotAsserted, name="ChatApi(self.user).get_user",
-                 config=DefaultConfig(api_interfaces_list=['ChatApi']))
+                 config=DefaultConfig())
 
 
 def test_response_derived_value_not_saved():
@@ -281,7 +281,7 @@ def test_response_derived_value_not_saved():
             assert self.user == {"id": 123}
     """
     assert_error(ScenarioVisitor, code, ApiResponseStatusNotAsserted, name="ChatApi().get_user().json",
-                 config=DefaultConfig(api_interfaces_list=['ChatApi']))
+                 config=DefaultConfig())
 
 
 def test_response_saved_into_collection():
@@ -297,10 +297,10 @@ def test_response_saved_into_collection():
         def then_it_should_return_user(self):
             assert self.responses[0].status_code == 200
     """
-    assert_not_error(ScenarioVisitor, code, config=DefaultConfig(api_interfaces_list=['ChatApi']))
+    assert_not_error(ScenarioVisitor, code, config=DefaultConfig())
 
 
-def test_unsaved_call_of_interface_not_in_api_interfaces_list():
+def test_unsaved_call_of_non_http_interface():
     ScenarioVisitor.deregister_all()
     ScenarioVisitor.register_steps_checker(ApiResponseAssertsChecker)
     code = """
@@ -314,7 +314,7 @@ def test_unsaved_call_of_interface_not_in_api_interfaces_list():
         def then_it_should_return_user(self):
             assert self.user == {"id": 123}
     """
-    assert_not_error(ScenarioVisitor, code, config=DefaultConfig(api_interfaces_list=['ChatApi']))
+    assert_not_error(ScenarioVisitor, code, config=DefaultConfig(non_http_interfaces_list=['KafkaApi']))
 
 
 def test_response_in_lambda():
@@ -330,7 +330,7 @@ def test_response_in_lambda():
         def then_it_should_return_user(self):
             assert self.request is not None
     """
-    assert_not_error(ScenarioVisitor, code, config=DefaultConfig(api_interfaces_list=['ChatApi']))
+    assert_not_error(ScenarioVisitor, code, config=DefaultConfig())
 
 
 def test_steps_without_asserts():
@@ -346,10 +346,10 @@ def test_steps_without_asserts():
         def then_it_should_return_user(self):
             pass
     """
-    assert_not_error(ScenarioVisitor, code, config=DefaultConfig(api_interfaces_list=['ChatApi']))
+    assert_not_error(ScenarioVisitor, code, config=DefaultConfig())
 
 
-def test_interface_not_in_api_interfaces_list():
+def test_non_http_interface():
     ScenarioVisitor.deregister_all()
     ScenarioVisitor.register_steps_checker(ApiResponseAssertsChecker)
     code = """
@@ -362,10 +362,10 @@ def test_interface_not_in_api_interfaces_list():
         def then_it_should_return_user(self):
             assert self.response.json() == {"id": 123}
     """
-    assert_not_error(ScenarioVisitor, code, config=DefaultConfig(api_interfaces_list=['ChatApi']))
+    assert_not_error(ScenarioVisitor, code, config=DefaultConfig(non_http_interfaces_list=['KafkaApi']))
 
 
-def test_rule_is_disabled_by_default():
+def test_rule_is_enabled_by_default():
     ScenarioVisitor.deregister_all()
     ScenarioVisitor.register_steps_checker(ApiResponseAssertsChecker)
     code = """
@@ -378,4 +378,24 @@ def test_rule_is_disabled_by_default():
         def then_it_should_return_user(self):
             assert self.response.json() == {"id": 123}
     """
-    assert_not_error(ScenarioVisitor, code, config=DefaultConfig())
+    assert_error(ScenarioVisitor, code, ApiResponseStatusNotAsserted, name="self.response",
+                 config=DefaultConfig())
+
+
+def test_non_http_interface_with_other_interface():
+    ScenarioVisitor.deregister_all()
+    ScenarioVisitor.register_steps_checker(ApiResponseAssertsChecker)
+    code = """
+    from interfaces.chat_api import ChatApi
+    from interfaces.kafka_api import KafkaApi
+
+    class Scenario(vedro.Scenario):
+        def when_user_requests(self):
+            self.message = KafkaApi().get_message()
+            self.response = ChatApi().get_user()
+
+        def then_it_should_return_user(self):
+            assert self.message == {"id": 123}
+    """
+    assert_error(ScenarioVisitor, code, ApiResponseStatusNotAsserted, name="self.response",
+                 config=DefaultConfig(non_http_interfaces_list=['KafkaApi']))
