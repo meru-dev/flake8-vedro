@@ -152,15 +152,15 @@ class ApiResponseAssertsChecker(StepsChecker):
 
     def _is_status_checked(self, steps: List, expressions: List[ast.expr], response_name: str) -> bool:
         # for r in self.responses: assert r.status_code == 200
+        # for r, expected in zip(self.responses, ...), for r in (self.first, self.second)
         names = {response_name}
         for step in steps:
             for node in self._walk(step.body):
                 if (
                     isinstance(node, (ast.For, ast.AsyncFor, ast.comprehension))
-                    and isinstance(node.target, ast.Name)
-                    and self._get_variable_name(node.iter) == response_name
+                    and any(self._get_variable_name(n) == response_name for n in ast.walk(node.iter))
                 ):
-                    names.add(node.target.id)
+                    names.update(n.id for n in ast.walk(node.target) if isinstance(n, ast.Name))
 
         for expression in expressions:
             for node in ast.walk(expression):

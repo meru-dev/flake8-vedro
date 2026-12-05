@@ -591,3 +591,38 @@ def test_relative_import():
     """
     assert_error(ScenarioVisitor, code, ApiResponseStatusNotAsserted, name="self.response",
                  config=DefaultConfig())
+
+
+def test_responses_asserted_in_loop_over_zip():
+    ScenarioVisitor.deregister_all()
+    ScenarioVisitor.register_steps_checker(ApiResponseAssertsChecker)
+    code = """
+    from interfaces.chat_api import ChatApi
+
+    class Scenario(vedro.Scenario):
+        def when_user_requests(self):
+            self.responses = [ChatApi().get_user() for _ in range(3)]
+
+        def then_it_should_return_success_status_code(self):
+            for response, expected in zip(self.responses, self.expected):
+                assert response.status_code == expected
+    """
+    assert_not_error(ScenarioVisitor, code, config=DefaultConfig())
+
+
+def test_responses_asserted_in_loop_over_tuple():
+    ScenarioVisitor.deregister_all()
+    ScenarioVisitor.register_steps_checker(ApiResponseAssertsChecker)
+    code = """
+    from interfaces.chat_api import ChatApi
+
+    class Scenario(vedro.Scenario):
+        def when_user_requests(self):
+            self.first = ChatApi().get_user()
+            self.second = ChatApi().get_user()
+
+        def then_it_should_return_success_status_code(self):
+            for response in (self.first, self.second):
+                assert response.status_code == 200
+    """
+    assert_not_error(ScenarioVisitor, code, config=DefaultConfig())
