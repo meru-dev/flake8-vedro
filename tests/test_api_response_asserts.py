@@ -399,3 +399,195 @@ def test_non_http_interface_with_other_interface():
     """
     assert_error(ScenarioVisitor, code, ApiResponseStatusNotAsserted, name="self.response",
                  config=DefaultConfig(non_http_interfaces_list=['KafkaApi']))
+
+
+def test_response_derived_value_from_subscript():
+    ScenarioVisitor.deregister_all()
+    ScenarioVisitor.register_steps_checker(ApiResponseAssertsChecker)
+    code = """
+    from interfaces.chat_api import ChatApi
+
+    class Scenario(vedro.Scenario):
+        def when_user_requests(self):
+            self.user = ChatApi().get_user().json()["user"]
+
+        def then_it_should_return_user(self):
+            assert self.user == {"id": 123}
+    """
+    assert_error(ScenarioVisitor, code, ApiResponseStatusNotAsserted, name="self.user",
+                 config=DefaultConfig())
+
+
+def test_response_passed_to_function_not_saved():
+    ScenarioVisitor.deregister_all()
+    ScenarioVisitor.register_steps_checker(ApiResponseAssertsChecker)
+    code = """
+    from interfaces.chat_api import ChatApi
+
+    class Scenario(vedro.Scenario):
+        def when_user_requests(self):
+            log(ChatApi().get_user())
+
+        def then_it_should_return_user(self):
+            assert self.user == {"id": 123}
+    """
+    assert_error(ScenarioVisitor, code, ApiResponseStatusNotAsserted, name="ChatApi().get_user",
+                 config=DefaultConfig())
+
+
+def test_response_saved_into_collection_not_asserted():
+    ScenarioVisitor.deregister_all()
+    ScenarioVisitor.register_steps_checker(ApiResponseAssertsChecker)
+    code = """
+    from interfaces.chat_api import ChatApi
+
+    class Scenario(vedro.Scenario):
+        def when_user_requests(self):
+            self.responses.append(ChatApi().get_user())
+
+        def then_it_should_return_user(self):
+            assert self.responses[0].json() == {"id": 123}
+    """
+    assert_error(ScenarioVisitor, code, ApiResponseStatusNotAsserted, name="self.responses",
+                 config=DefaultConfig())
+
+
+def test_responses_list_not_asserted():
+    ScenarioVisitor.deregister_all()
+    ScenarioVisitor.register_steps_checker(ApiResponseAssertsChecker)
+    code = """
+    from interfaces.chat_api import ChatApi
+
+    class Scenario(vedro.Scenario):
+        def when_user_requests(self):
+            self.responses = [ChatApi().get_user() for _ in range(3)]
+
+        def then_it_should_return_user(self):
+            assert self.responses[0].json() == {"id": 123}
+    """
+    assert_error(ScenarioVisitor, code, ApiResponseStatusNotAsserted, name="self.responses",
+                 config=DefaultConfig())
+
+
+def test_responses_list_asserted_in_loop():
+    ScenarioVisitor.deregister_all()
+    ScenarioVisitor.register_steps_checker(ApiResponseAssertsChecker)
+    code = """
+    from interfaces.chat_api import ChatApi
+
+    class Scenario(vedro.Scenario):
+        def when_user_requests(self):
+            self.responses = [ChatApi().get_user() for _ in range(3)]
+
+        def then_it_should_return_success_status_code(self):
+            for response in self.responses:
+                assert response.status_code == 200
+    """
+    assert_not_error(ScenarioVisitor, code, config=DefaultConfig())
+
+
+def test_responses_list_asserted_in_comprehension():
+    ScenarioVisitor.deregister_all()
+    ScenarioVisitor.register_steps_checker(ApiResponseAssertsChecker)
+    code = """
+    from interfaces.chat_api import ChatApi
+
+    class Scenario(vedro.Scenario):
+        def when_user_requests(self):
+            self.responses = [ChatApi().get_user() for _ in range(3)]
+
+        def then_it_should_return_success_status_code(self):
+            assert all(r.status_code == 200 for r in self.responses)
+    """
+    assert_not_error(ScenarioVisitor, code, config=DefaultConfig())
+
+
+def test_saved_client():
+    ScenarioVisitor.deregister_all()
+    ScenarioVisitor.register_steps_checker(ApiResponseAssertsChecker)
+    code = """
+    from interfaces.chat_api import ChatApi
+
+    class Scenario(vedro.Scenario):
+        def when_user_requests(self):
+            self.api = ChatApi()
+            self.response = self.api.get_user()
+
+        def then_it_should_return_success_status_code(self):
+            assert self.response.status_code == 200
+    """
+    assert_not_error(ScenarioVisitor, code, config=DefaultConfig())
+
+
+def test_saved_client_response_not_asserted():
+    ScenarioVisitor.deregister_all()
+    ScenarioVisitor.register_steps_checker(ApiResponseAssertsChecker)
+    code = """
+    from interfaces.chat_api import ChatApi
+
+    class Scenario(vedro.Scenario):
+        def when_user_requests(self):
+            api = ChatApi()
+            self.response = api.get_user()
+
+        def then_it_should_return_user(self):
+            assert self.response.json() == {"id": 123}
+    """
+    assert_error(ScenarioVisitor, code, ApiResponseStatusNotAsserted, name="self.response",
+                 config=DefaultConfig())
+
+
+def test_function_interface_response_not_asserted():
+    ScenarioVisitor.deregister_all()
+    ScenarioVisitor.register_steps_checker(ApiResponseAssertsChecker)
+    code = """
+    from interfaces import get_user
+
+    class Scenario(vedro.Scenario):
+        def when_user_requests(self):
+            self.response = get_user()
+
+        def then_it_should_return_user(self):
+            assert self.response.json() == {"id": 123}
+    """
+    assert_error(ScenarioVisitor, code, ApiResponseStatusNotAsserted, name="self.response",
+                 config=DefaultConfig())
+
+
+def test_status_code_compared_without_assert_in_loop():
+    ScenarioVisitor.deregister_all()
+    ScenarioVisitor.register_steps_checker(ApiResponseAssertsChecker)
+    code = """
+    from interfaces.chat_api import ChatApi
+
+    class Scenario(vedro.Scenario):
+        def when_user_requests(self):
+            self.response = ChatApi().get_user()
+
+        def then_it_should_return_success_status_code(self):
+            for _ in range(1):
+                self.response.status_code == 200
+
+        def and_it_should_return_user(self):
+            assert self.response.json() == {"id": 123}
+    """
+    assert_error(ScenarioVisitor, code, ApiResponseStatusNotAsserted, name="self.response",
+                 config=DefaultConfig())
+
+
+def test_relative_import():
+    ScenarioVisitor.deregister_all()
+    ScenarioVisitor.register_steps_checker(ApiResponseAssertsChecker)
+    code = """
+    from . import fixtures
+    from interfaces.chat_api import ChatApi
+
+    class Scenario(vedro.Scenario):
+        def when_user_requests(self):
+            self.response = ChatApi().get_user()
+
+        def then_it_should_return_user(self):
+            assert self.response.json() == {"id": 123}
+    """
+    assert_error(ScenarioVisitor, code, ApiResponseStatusNotAsserted, name="self.response",
+                 config=DefaultConfig())
